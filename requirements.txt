@@ -9,3 +9,4 @@ control
 pytest
 tqdm
 joblib
+threadpoolctl

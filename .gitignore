@@ -10,3 +10,5 @@ results/*.png
 results/*.pdf
 
 *.log
+# Reconstructed revision outputs (never commit local results)
+results/revision/

@@ -65,12 +65,7 @@ The project implements:
 - proportional predictive-error compensator;
 - ELM approximation of the MPC policy.
 
-The MPC explicitly constrains:
-
-- steering angle;
-- steering rate;
-- prediction horizon;
-- control effort.
+The MPC explicitly constrains steering angle and steering rate. The prediction horizon is fixed, and the objective penalizes tracking error, control effort and control increments.
 
 ## Predictive-error estimation
 
@@ -85,7 +80,7 @@ and estimates:
 - lateral prediction error;
 - heading prediction error.
 
-The generated dataset contains approximately 1300 samples collected under multiple paths, velocities, vehicle parameters, tire parameters, and steering biases.
+The committed learning dataset contains 1305 samples collected under multiple paths, velocities, vehicle parameters, tire parameters, and steering biases, without added measurement noise. The separate observer demonstration uses measurement noise.
 
 ### ELM prediction results
 
@@ -146,7 +141,7 @@ A second ELM was trained to approximate the nominal MPC policy.
 | Control effort | 0.001403 | 0.001401 |
 | Online computation time | 4.20 ms | 0.21 ms |
 
-The ELM policy achieved a measured online speedup of **19.9×** while preserving closed-loop stability and control constraints.
+In the reported test scenario, the ELM policy achieved a measured online speedup of **19.9×** while completing the simulation within the steering constraints. This does not establish a general stability guarantee. Timings depend on hardware and load.
 
 The slightly lower tracking error observed in this scenario is an empirical effect of the smooth policy approximation and is not a theoretical guarantee.
 
@@ -158,7 +153,7 @@ autonomous-vehicle-learning-mpc/
 │   ├── models/
 │   └── predictive_error_dataset.csv
 ├── experiments/
-├── report/
+├── revision/
 ├── results/
 ├── src/
 │   ├── controllers/
@@ -204,7 +199,7 @@ python -m pytest -q
 Expected result:
 
 ```text
-32 passed
+34 passed
 ```
 
 ## Reproducing the main results
@@ -262,3 +257,24 @@ The project covers:
 - neural networks;
 - data-driven predictive-error estimation;
 - ML-based approximation of an MPC policy.
+
+## Professor revision (reconstructed)
+
+The known-curvature observer (Eq. 33), regression tests, scenario-grouped
+evaluation, numerical observer check and illustrative preview QPs are in this
+release. See [revision/README.md](revision/README.md) for provenance, commands
+and limitations. Historical values above are from the initial study; they are
+not fresh macOS timings or a guarantee of performance. The original 18-scenario
+extended evaluation sources and 432 QP data were not recovered.
+
+### macOS Apple Silicon (Python 3.11)
+
+Use the existing environment if installed:
+```bash
+source .venv/bin/activate
+python --version
+python -m pip check
+python -m revision.reproduce_revision
+```
+Add `--relu` for the reconstructed neural comparison or `--full` to also run
+all original experiments in an isolated copy without overwriting tracked data.

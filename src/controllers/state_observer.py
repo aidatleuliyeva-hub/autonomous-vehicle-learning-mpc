@@ -24,6 +24,9 @@ class StateObserver:
             self.model.discrete_matrices(sample_time)
         )
 
+        # Keep the legacy A_d, B_d and C_d; obtain the known curvature input.
+        _, _, self.ed = self.model.discrete_tracking_matrices(sample_time)
+
         poles = (
             np.array([0.25, 0.35, 0.45, 0.55])
             if observer_poles is None
@@ -57,7 +60,12 @@ class StateObserver:
         self,
         measurement: Array,
         steering_angle: float,
+        curvature: float = 0.0,
     ) -> Array:
+        """Estimate the next state using known steering and curvature (1/m).
+
+        The default curvature=0 preserves the original straight-path API.
+        """
         measurement = np.asarray(measurement, dtype=float)
 
         if measurement.shape != (2,):
@@ -72,6 +80,7 @@ class StateObserver:
         self.state = (
             self.ad @ self.state
             + self.bd.flatten() * steering_angle
+            + self.ed.flatten() * curvature
             + self.gain @ innovation
         )
 
